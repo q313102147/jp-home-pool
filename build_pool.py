@@ -13,6 +13,7 @@ LIST_URL = "https://www.vpngate.net/api/iphone/"
 IP_API = "http://ip-api.com/batch?fields=status,query,isp,org,as,city,mobile,proxy,hosting"
 TOP_N = 8
 MIN_N = 2
+MERGE_CAP = 12  # keep previous batch nodes too; volunteers are volatile
 
 
 def fetch(url, data=None, timeout=60):
@@ -160,6 +161,24 @@ def emit(rows):
     return "\n".join(lines) + "\n"
 
 
+def old_blocks(path, seen):
+    """Previous pool node blocks whose server:port is not in the new batch."""
+    try:
+        text = open(path, encoding="utf-8").read()
+    except Exception:
+        return []
+    blocks = []
+    for chunk in re.split(r"\n(?=  - name: )", text):
+        if not chunk.startswith("  - name:"):
+            continue
+        srv = re.search(r"^    server: (\S+)", chunk, re.M)
+        port = re.search(r"^    port: (\S+)", chunk, re.M)
+        if not srv or not port or (srv.group(1), port.group(1)) in seen:
+            continue
+        blocks.append(chunk.rstrip("\n"))
+    return blocks
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", help="local VPN Gate CSV snapshot instead of fetching")
@@ -182,8 +201,15 @@ def main():
     if len(clean) < MIN_N:
         print("too few qualifying nodes; keeping old pool", file=sys.stderr)
         return 1
+    seen = {(r["ip"], str(r["ov"]["remote_port"])) for r in clean}
+    extra = old_blocks(args.out, seen)[: max(0, MERGE_CAP - len(clean))]
+    text = emit(clean)
+    for j, chunk in enumerate(extra):
+        chunk = re.sub(r'^  - name: "JP-HOME-\d+-', '  - name: "JP-HOME-%d-' % (len(clean) + j + 1), chunk, count=1)
+        text += chunk + "\n"
+    print("merged previous nodes:", len(extra))
     with open(args.out, "w", encoding="utf-8") as f:
-        f.write(emit(clean))
+        f.write(text)
     for i, r in enumerate(clean, 1):
         print(i, r["ip"], r.get("isp"), r.get("as"), r.get("city"))
     return 0
