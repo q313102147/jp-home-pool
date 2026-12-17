@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Build a Japan residential (VPN Gate volunteer) Mihomo proxy-provider pool.
+
+Method follows erick-hj010/vpngate-auto-sub form 1 (airport merge), with
+stricter screening: JP only, TCP only, non-public-vpn, ip-api proxy/hosting/
+mobile all false. Only whitelisted OpenVPN fields are extracted from the
+public list; nothing from a node config is executed. Stdlib only.
+Fail-safe: fewer than 2 qualifying nodes -> exit nonzero, old file untouched.
+"""
+import argparse, base64, csv, io, json, re, sys, urllib.request
+
+LIST_URL = "https://www.vpngate.net/api/iphone/"
+IP_API = "http://ip-api.com/batch?fields=status,query,isp,org,as,city,mobile,proxy,hosting"
+TOP_N = 8
+MIN_N = 2
+
+
+def fetch(url, data=None, timeout=60):
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": "jp-home-pool/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # transient network failure; old pool stays if all fail
+            last = e
+    raise last
+
+
+def parse_ovpn(text):
+    """Extract only whitelisted fields from an OpenVPN client config."""
+    out = {}
+    for tag in ("ca", "cert", "key"):
+        m = re.search(r"<%s>\s*(.*?)\s*</%s>" % (tag, tag), text, re.S)
+        if m:
+            out[tag] = m.group(1).strip()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith(("#", ";", "<")):
+            continue
+        parts = line.split()
+        key = parts[0].lower()
+        if key == "proto" and len(parts) > 1:
+            out["proto"] = parts[1].lower()
+        elif key == "remote" and len(parts) > 2:
+            out["remote_host"], out["remote_port"] = parts[1], parts[2]
+        elif key == "cipher" and len(parts) > 1:
+            out["cipher"] = parts[1]
+        elif key == "auth" and len(parts) > 1:
+            out["auth"] = parts[1]
+        elif key == "comp-lzo":
+            out["comp-lzo"] = parts[1] if len(parts) > 1 else "yes"
+    return out
+
+
+def candidates(csv_text):
+    rows = []
+    lines = [l for l in csv_text.splitlines() if l and not l.startswith("*")]
+    if lines and lines[0].startswith("#"):
+        lines[0] = lines[0][1:]
+    for row in csv.DictReader(io.StringIO("\n".join(lines))):
+        if (row.get("CountryShort") or "").strip() != "JP":
+            continue
+        host = (row.get("HostName") or "").strip()
+        if host.startswith("public-vpn"):
+            continue
+        ip = (row.get("IP") or "").strip()
+        if not re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", ip):
+            continue
+        try:
+            cfg = base64.b64decode(row.get("OpenVPN_ConfigData_Base64") or "").decode("utf-8", "replace")
+        except Exception:
+            continue
+        ov = parse_ovpn(cfg)
+        if ov.get("proto") not in ("tcp", "tcp-client"):
+            continue
+        if not all(ov.get(k) for k in ("ca", "cert", "key", "remote_port")):
+            continue
+        if not str(ov["remote_port"]).isdigit():
+            continue
+        try:
+            score = int(row.get("Score") or 0)
+            uptime = int(row.get("Uptime") or 0)
+        except ValueError:
+            score = uptime = 0
+        rows.append({"ip": ip, "host": host, "score": score, "uptime": uptime, "ov": ov})
+    # Prefer long-lived, high-score volunteers; cap ip-api batch size.
+    rows.sort(key=lambda r: (r["uptime"], r["score"]), reverse=True)
+    return rows[:60]
+
+
+def ip_check(rows):
+    payload = json.dumps([{"query": r["ip"]} for r in rows]).encode()
+    data = json.loads(fetch(IP_API, data=payload, timeout=30).decode())
+    by_ip = {d.get("query"): d for d in data if d.get("status") == "success"}
+    clean = []
+    for r in rows:
+        d = by_ip.get(r["ip"])
+        if not d:
+            continue
+        if d.get("proxy") or d.get("hosting") or d.get("mobile"):
+            continue
+        r["isp"] = (d.get("isp") or d.get("org") or "JP").strip()
+        r["as"] = (d.get("as") or "").strip()
+        r["city"] = (d.get("city") or "").strip()
+        clean.append(r)
+    return clean
+
+
+def short_isp(isp):
+    s = re.sub(r"[^A-Za-z0-9]+", "-", isp).strip("-")
+    for junk in ("-Corporation", "-Corp", "-Inc", "-Co-Ltd", "-Company", "-Networks", "-Network"):
+        if s.endswith(junk):
+            s = s[: -len(junk)]
+    return (s[:24] or "JP").strip("-")
+
+
+def block(text, indent):
+    pad = " " * indent
+    return "\n".join(pad + l.rstrip() for l in text.strip().splitlines())
+
+
+def emit(rows):
+    lines = [
+        "# JP home-broadband pool (VPN Gate volunteers), auto-refreshed.",
+        "# Screening: JP, TCP, non-public, ip-api proxy/hosting/mobile=false.",
+        "# Candidates only: verify residential in FlClash + IPPure on device.",
+        "proxies:",
+    ]
+    for i, r in enumerate(rows, 1):
+        ov = r["ov"]
+        cipher = ov.get("cipher", "AES-128-CBC")
+        if not re.fullmatch(r"[A-Za-z0-9-]+", cipher):
+            cipher = "AES-128-CBC"
+        auth = ov.get("auth", "SHA1")
+        if not re.fullmatch(r"[A-Za-z0-9-]+", auth):
+            auth = "SHA1"
+        lines += [
+            '  - name: "JP-HOME-%d-%s"' % (i, short_isp(r["isp"])),
+            "    type: openvpn",
+            "    server: %s" % r["ip"],
+            "    port: %s" % ov["remote_port"],
+            "    proto: tcp",
+            "    udp: false",
+            '    username: "vpn"',
+            '    password: "vpn"',
+            "    cipher: %s" % cipher,
+            "    data-ciphers: [%s]" % cipher,
+            "    data-ciphers-fallback: %s" % cipher,
+            "    auth: %s" % auth,
+            '    comp-lzo: "%s"' % ("no" if ov.get("comp-lzo", "no") in ("no", "false") else "yes"),
+            "    ca: |",
+            block(ov["ca"], 6),
+            "    cert: |",
+            block(ov["cert"], 6),
+            "    key: |",
+            block(ov["key"], 6),
+            '    dialer-proxy: "前置"',
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", help="local VPN Gate CSV snapshot instead of fetching")
+    ap.add_argument("--out", default="jp-pool.yaml")
+    ap.add_argument("--skip-ip-check", action="store_true", help="offline parser test only")
+    args = ap.parse_args()
+
+    csv_text = open(args.csv, encoding="utf-8", errors="replace").read() if args.csv \
+        else fetch(LIST_URL).decode("utf-8", "replace")
+    rows = candidates(csv_text)
+    print("JP TCP non-public candidates:", len(rows))
+    if args.skip_ip_check:
+        for r in rows:
+            r.setdefault("isp", "JP")
+        clean = rows
+    else:
+        clean = ip_check(rows)
+    print("ip-api clean:", len(clean))
+    clean = clean[:TOP_N]
+    if len(clean) < MIN_N:
+        print("too few qualifying nodes; keeping old pool", file=sys.stderr)
+        return 1
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(emit(clean))
+    for i, r in enumerate(clean, 1):
+        print(i, r["ip"], r.get("isp"), r.get("as"), r.get("city"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
