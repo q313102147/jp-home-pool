@@ -176,6 +176,8 @@ def old_blocks(path, seen):
         if not srv or not port or (srv.group(1), port.group(1)) in seen:
             continue
         blocks.append(chunk.rstrip("\n"))
+    # Pinned Toyohashi node (dual-residential verified 2026-12-13) stays first.
+    blocks.sort(key=lambda b: 0 if "Toyohashi" in b.splitlines()[0] else 1)
     return blocks
 
 
