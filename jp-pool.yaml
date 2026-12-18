@@ -94,10 +94,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-2-NTT-Communications"
+  - name: "JP-HOME-2-ARTERIA"
     type: openvpn
-    server: 118.16.51.13
-    port: 1806
+    server: 115.179.168.109
+    port: 1838
     proto: tcp
     udp: false
     username: "vpn"
@@ -186,10 +186,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-3-DION-KDDI-CORPORATION"
+  - name: "JP-HOME-3-NTT-Communications"
     type: openvpn
-    server: 222.11.3.103
-    port: 1237
+    server: 153.171.76.65
+    port: 1508
     proto: tcp
     udp: false
     username: "vpn"
@@ -278,10 +278,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-4-NTT-Communications"
+  - name: "JP-HOME-4-So-net-Entertainment"
     type: openvpn
-    server: 118.20.74.188
-    port: 995
+    server: 223.132.148.35
+    port: 1538
     proto: tcp
     udp: false
     username: "vpn"
@@ -370,10 +370,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-5-QTnet"
+  - name: "JP-HOME-5-SoftBank"
     type: openvpn
-    server: 116.94.21.127
-    port: 1905
+    server: 218.129.162.37
+    port: 1494
     proto: tcp
     udp: false
     username: "vpn"
@@ -462,10 +462,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-6-NTT-Communications"
+  - name: "JP-HOME-6-SoftBank"
     type: openvpn
-    server: 222.150.28.1
-    port: 1515
+    server: 126.66.196.114
+    port: 1871
     proto: tcp
     udp: false
     username: "vpn"
@@ -554,10 +554,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-7-Kintetsu-Cable"
+  - name: "JP-HOME-7-NEC-BIGLOBE-Ltd"
     type: openvpn
-    server: 117.109.11.107
-    port: 1730
+    server: 122.134.103.204
+    port: 1993
     proto: tcp
     udp: false
     username: "vpn"
@@ -646,10 +646,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-8-NTT-Communications"
+  - name: "JP-HOME-8-JCOM-Co"
     type: openvpn
-    server: 153.232.236.192
-    port: 1730
+    server: 125.14.139.87
+    port: 1416
     proto: tcp
     udp: false
     username: "vpn"
@@ -830,10 +830,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-10-STNet-Incorporated"
+  - name: "JP-HOME-10-NTT-Communications"
     type: openvpn
-    server: 27.134.172.97
-    port: 1491
+    server: 118.16.51.13
+    port: 1806
     proto: tcp
     udp: false
     username: "vpn"
@@ -922,10 +922,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-11-SoftBank"
+  - name: "JP-HOME-11-DION-KDDI-CORPORATION"
     type: openvpn
-    server: 126.54.1.114
-    port: 1661
+    server: 222.11.3.103
+    port: 1237
     proto: tcp
     udp: false
     username: "vpn"
@@ -1014,10 +1014,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-12-STNet-Incorporated"
+  - name: "JP-HOME-12-NTT-Communications"
     type: openvpn
-    server: 220.150.55.117
-    port: 1981
+    server: 118.20.74.188
+    port: 995
     proto: tcp
     udp: false
     username: "vpn"
