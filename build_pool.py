@@ -121,7 +121,8 @@ def ip_check(rows):
 
 CABLE_HINTS = ("catv", "cable", "home.ne.jp", "jcom", "katch", "tees.ne.jp")
 CONSUMER_ISP = ("optage", "softbank", "so-net", "sonet", "ocn", "kddi", "ntt",
-                "arteria", "asahi", "biglobe", "nifty", "plala", "eo", "commufa")
+                "arteria", "asahi", "biglobe", "nifty", "plala", "eo", "commufa",
+                "enecom", "chubu", "shonan", "tokai", "cnci", "baycom", "aitai")
 
 
 def grade(rows):
