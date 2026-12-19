@@ -94,10 +94,12 @@ def candidates(csv_text):
             score = int(row.get("Score") or 0)
             uptime = int(row.get("Uptime") or 0)
             speed = int(row.get("Speed") or 0)  # VPN Gate measured bps
+            ping = int(row.get("Ping") or 0)    # ms, 0 = unknown
+            sessions = int(row.get("NumSessions") or 0)
         except ValueError:
-            score = uptime = speed = 0
+            score = uptime = speed = ping = sessions = 0
         rows.append({"ip": ip, "host": host, "score": score, "uptime": uptime,
-                     "speed": speed, "ov": ov})
+                     "speed": speed, "ping": ping, "sessions": sessions, "ov": ov})
     # Prefer long-lived, high-score volunteers; cap ip-api batch size.
     rows.sort(key=lambda r: (r["uptime"], r["score"]), reverse=True)
     return rows[:60]
@@ -147,7 +149,9 @@ def grade(rows):
             r["tier"] = "扩容"
         elif isp and isp != "jp":
             r["tier"] = "超低端"
-    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r.get("speed", 0), -r["uptime"]))
+    # Same tier: fast line, low ping, few sessions first. Unknown ping sorts last.
+    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r.get("speed", 0),
+                             r.get("ping") or 9999, r.get("sessions", 0)))
     print("tiers:", {t: sum(1 for r in rows if r["tier"] == t) for t in TIER_RANK})
     return rows
 
