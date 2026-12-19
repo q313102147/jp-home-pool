@@ -5,10 +5,10 @@
 # 未评级 = evidence lookup unavailable that hour, not a quality verdict.
 # Candidates only: verify residential in FlClash + IPPure on device.
 proxies:
-  - name: "JP-HOME-1-珍藏-Shonan-Cable"
+  - name: "JP-HOME-1-合格-ARTERIA"
     type: openvpn
-    server: 133.247.29.29
-    port: 1941
+    server: 115.179.206.241
+    port: 443
     proto: tcp
     udp: false
     username: "vpn"
@@ -97,10 +97,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-2-合格-SoftBank"
+  - name: "JP-HOME-2-合格-BIGLOBE"
     type: openvpn
-    server: 221.29.9.12
-    port: 1387
+    server: 133.203.26.64
+    port: 1341
     proto: tcp
     udp: false
     username: "vpn"
@@ -191,8 +191,8 @@ proxies:
     dialer-proxy: "前置"
   - name: "JP-HOME-3-合格-SoftBank"
     type: openvpn
-    server: 60.95.108.59
-    port: 1394
+    server: 143.90.77.109
+    port: 1555
     proto: tcp
     udp: false
     username: "vpn"
@@ -281,10 +281,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-4-合格-NTT-Communications"
+  - name: "JP-HOME-4-合格-SoftBank"
     type: openvpn
-    server: 114.162.14.24
-    port: 1976
+    server: 60.99.101.110
+    port: 1234
     proto: tcp
     udp: false
     username: "vpn"
@@ -373,10 +373,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-5-合格-OPTAGE"
+  - name: "JP-HOME-5-合格-SoftBank"
     type: openvpn
-    server: 121.84.199.27
-    port: 1308
+    server: 126.66.161.198
+    port: 1451
     proto: tcp
     udp: false
     username: "vpn"
@@ -465,10 +465,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-6-合格-OPTAGE"
+  - name: "JP-HOME-6-合格-SoftBank"
     type: openvpn
-    server: 59.190.159.207
-    port: 1252
+    server: 126.131.137.21
+    port: 1715
     proto: tcp
     udp: false
     username: "vpn"
@@ -557,10 +557,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-7-超低端-Enecom"
+  - name: "JP-HOME-7-合格-SoftBank"
     type: openvpn
-    server: 36.53.233.142
-    port: 1205
+    server: 126.116.221.148
+    port: 1960
     proto: tcp
     udp: false
     username: "vpn"
@@ -649,10 +649,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-8-超低端-Chubu-Telecommunications"
+  - name: "JP-HOME-8-合格-OPTAGE"
     type: openvpn
-    server: 180.197.101.139
-    port: 1862
+    server: 119.231.5.245
+    port: 1335
     proto: tcp
     udp: false
     username: "vpn"
@@ -833,10 +833,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-10-OPTAGE"
+  - name: "JP-HOME-10-珍藏-Shonan-Cable"
     type: openvpn
-    server: 180.145.132.100
-    port: 1420
+    server: 133.247.29.29
+    port: 1941
     proto: tcp
     udp: false
     username: "vpn"
@@ -925,10 +925,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-11-NTT-Communications"
+  - name: "JP-HOME-11-合格-SoftBank"
     type: openvpn
-    server: 153.176.187.228
-    port: 1623
+    server: 221.29.9.12
+    port: 1387
     proto: tcp
     udp: false
     username: "vpn"
@@ -1017,10 +1017,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-12-NTT-Communications"
+  - name: "JP-HOME-12-合格-SoftBank"
     type: openvpn
-    server: 153.176.187.228
-    port: 1820
+    server: 60.95.108.59
+    port: 1394
     proto: tcp
     udp: false
     username: "vpn"
