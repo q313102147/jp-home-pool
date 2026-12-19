@@ -97,10 +97,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-2-合格-BIGLOBE"
+  - name: "JP-HOME-2-合格-TOKAI-Communications"
     type: openvpn
-    server: 133.203.26.64
-    port: 1341
+    server: 218.219.9.4
+    port: 1286
     proto: tcp
     udp: false
     username: "vpn"
@@ -189,10 +189,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-3-合格-SoftBank"
+  - name: "JP-HOME-3-合格-Kddi"
     type: openvpn
-    server: 143.90.77.109
-    port: 1555
+    server: 106.157.225.148
+    port: 1205
     proto: tcp
     udp: false
     username: "vpn"
@@ -281,10 +281,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-4-合格-SoftBank"
+  - name: "JP-HOME-4-合格-OPTAGE"
     type: openvpn
-    server: 60.99.101.110
-    port: 1234
+    server: 182.166.35.138
+    port: 1266
     proto: tcp
     udp: false
     username: "vpn"
@@ -375,8 +375,8 @@ proxies:
     dialer-proxy: "前置"
   - name: "JP-HOME-5-合格-SoftBank"
     type: openvpn
-    server: 126.66.161.198
-    port: 1451
+    server: 126.116.63.205
+    port: 1766
     proto: tcp
     udp: false
     username: "vpn"
@@ -465,10 +465,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-6-合格-SoftBank"
+  - name: "JP-HOME-6-合格-Kddi"
     type: openvpn
-    server: 126.131.137.21
-    port: 1715
+    server: 27.94.232.220
+    port: 1841
     proto: tcp
     udp: false
     username: "vpn"
@@ -559,8 +559,8 @@ proxies:
     dialer-proxy: "前置"
   - name: "JP-HOME-7-合格-SoftBank"
     type: openvpn
-    server: 126.116.221.148
-    port: 1960
+    server: 126.26.185.106
+    port: 1541
     proto: tcp
     udp: false
     username: "vpn"
@@ -649,10 +649,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-8-合格-OPTAGE"
+  - name: "JP-HOME-8-合格-SoftBank"
     type: openvpn
-    server: 119.231.5.245
-    port: 1335
+    server: 60.96.183.182
+    port: 1712
     proto: tcp
     udp: false
     username: "vpn"
@@ -925,10 +925,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-11-合格-SoftBank"
+  - name: "JP-HOME-11-合格-BIGLOBE"
     type: openvpn
-    server: 221.29.9.12
-    port: 1387
+    server: 133.203.26.64
+    port: 1341
     proto: tcp
     udp: false
     username: "vpn"
@@ -1019,8 +1019,8 @@ proxies:
     dialer-proxy: "前置"
   - name: "JP-HOME-12-合格-SoftBank"
     type: openvpn
-    server: 60.95.108.59
-    port: 1394
+    server: 143.90.77.109
+    port: 1555
     proto: tcp
     udp: false
     username: "vpn"
