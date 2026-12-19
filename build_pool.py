@@ -262,7 +262,9 @@ def main():
     print("ip-api clean:", len(clean))
     if not args.skip_ip_check:
         clean = grade(clean)
-    clean = clean[:TOP_N]
+    # 超低端/未评级 only fill when better tiers are too few that hour.
+    good = [r for r in clean if r.get("tier") in ("珍藏", "合格", "扩容")]
+    clean = (good if len(good) >= MIN_N else clean)[:TOP_N]
     if len(clean) < MIN_N:
         print("too few qualifying nodes; keeping old pool", file=sys.stderr)
         return 1
