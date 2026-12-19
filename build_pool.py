@@ -195,9 +195,10 @@ def probe_rows(rows):
     print("probe reachable: %d/%d" % (sum(1 for v in results if v is not None), len(rows)))
     # Reachable first (a fast dead node helps nobody), then tier, speed,
     # VPN Gate ping, sessions. Unknown-ping sorts last within its group.
-    rows.sort(key=lambda r: (r["probe_ms"] is None, TIER_RANK[r["tier"]],
-                             -r.get("speed", 0), r.get("ping") or 9999,
-                             r.get("sessions", 0)))
+    # User 2026-12-19: unreachable nodes are removed outright, not labelled.
+    rows = [r for r in rows if r["probe_ms"] is not None]
+    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r.get("speed", 0),
+                             r.get("ping") or 9999, r.get("sessions", 0)))
     return rows
 
 
@@ -235,7 +236,7 @@ def emit(rows):
         lines += [
             '  - name: "JP-HOME-%d-%s-%s%s%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"]),
                 ("-%dM" % round(r["speed"] / 1e6)) if r.get("speed", 0) >= 1e6 else "",
-                "-疑似连不上" if r.get("probe_ms") is None else ""),
+                ""),
             "    type: openvpn",
             "    server: %s" % r["ip"],
             "    port: %s" % ov["remote_port"],
