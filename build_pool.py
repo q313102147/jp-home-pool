@@ -16,8 +16,17 @@ dynamic-pool hostname, 扩容 = consumer ISP without hostname evidence,
 超低端 = unknown ISP. Lookup failure -> 未评级, never rejected
 (measurement failure must not kill good lines). Anti-downgrade: previous
 珍藏/合格 nodes retained ahead of lower-tier newcomers in the merge.
+
+Connectability probe (2026-12-19, after the top-speed node failed on the
+phone): each candidate's OpenVPN TCP port is probed from the build runner.
+Unreachable nodes are demoted behind reachable ones and labelled 疑似连不上
+in the name, never dropped from the new batch (runner reachability is not
+proof the phone's front node cannot reach it). Retained previous-batch
+nodes that no longer answer are dropped, except 珍藏 and pinned Toyohashi.
+If every probe fails, probe results are ignored (runner egress problem
+must not empty or scramble the pool).
 """
-import argparse, base64, csv, io, json, re, socket, sys, urllib.request
+import argparse, base64, concurrent.futures, csv, io, json, re, socket, sys, time, urllib.request
 
 LIST_URL = "https://www.vpngate.net/api/iphone/"
 IP_API = "http://ip-api.com/batch?fields=status,query,isp,org,as,city,mobile,proxy,hosting"
@@ -156,6 +165,42 @@ def grade(rows):
     return rows
 
 
+def probe_tcp(ip, port, timeout=4):
+    """True/False: does the OpenVPN TCP port accept a connection right now?"""
+    try:
+        t0 = time.monotonic()
+        with socket.create_connection((ip, int(port)), timeout=timeout):
+            return round((time.monotonic() - t0) * 1000)
+    except Exception:
+        return None
+
+
+def probe_rows(rows):
+    """Probe all rows concurrently; set r['probe_ms'] (None = unreachable).
+
+    Fail-safe: if no row answers at all, clear probe results so ordering
+    falls back to tier/speed (the runner's egress may be the problem).
+    """
+    if not rows:
+        return rows
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        results = list(ex.map(lambda r: probe_tcp(r["ip"], r["ov"]["remote_port"]), rows))
+    if all(v is None for v in results):
+        print("probe: none reachable; ignoring probe results")
+        for r in rows:
+            r["probe_ms"] = "unknown"
+        return rows
+    for r, v in zip(rows, results):
+        r["probe_ms"] = v
+    print("probe reachable: %d/%d" % (sum(1 for v in results if v is not None), len(rows)))
+    # Reachable first (a fast dead node helps nobody), then tier, speed,
+    # VPN Gate ping, sessions. Unknown-ping sorts last within its group.
+    rows.sort(key=lambda r: (r["probe_ms"] is None, TIER_RANK[r["tier"]],
+                             -r.get("speed", 0), r.get("ping") or 9999,
+                             r.get("sessions", 0)))
+    return rows
+
+
 def short_isp(isp):
     s = re.sub(r"[^A-Za-z0-9]+", "-", isp).strip("-")
     for junk in ("-Corporation", "-Corp", "-Inc", "-Co-Ltd", "-Company", "-Networks", "-Network"):
@@ -188,8 +233,9 @@ def emit(rows):
         if not re.fullmatch(r"[A-Za-z0-9-]+", auth):
             auth = "SHA1"
         lines += [
-            '  - name: "JP-HOME-%d-%s-%s%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"]),
-                ("-%dM" % round(r["speed"] / 1e6)) if r.get("speed", 0) >= 1e6 else ""),
+            '  - name: "JP-HOME-%d-%s-%s%s%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"]),
+                ("-%dM" % round(r["speed"] / 1e6)) if r.get("speed", 0) >= 1e6 else "",
+                "-疑似连不上" if r.get("probe_ms") is None else ""),
             "    type: openvpn",
             "    server: %s" % r["ip"],
             "    port: %s" % ov["remote_port"],
@@ -239,7 +285,25 @@ def old_blocks(path, seen):
                 return r
         return TIER_RANK["未评级"]
     blocks.sort(key=rank)
-    return blocks
+    # Drop retained nodes whose port no longer answers (volunteers vanish),
+    # except 珍藏 and pinned Toyohashi. If nothing answers, keep everything.
+    targets = []
+    for b in blocks:
+        srv = re.search(r"^    server: (\S+)", b, re.M)
+        port = re.search(r"^    port: (\S+)", b, re.M)
+        targets.append((srv.group(1), port.group(1)) if srv and port else None)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        results = list(ex.map(lambda t: probe_tcp(*t) if t else None, targets))
+    if blocks and all(v is None for v in results):
+        return blocks
+    kept = []
+    for b, v in zip(blocks, results):
+        name = b.splitlines()[0]
+        if v is None and "Toyohashi" not in name and "珍藏" not in name:
+            print("dropping dead retained node:", name.strip())
+            continue
+        kept.append(b)
+    return kept
 
 
 def main():
@@ -262,6 +326,7 @@ def main():
     print("ip-api clean:", len(clean))
     if not args.skip_ip_check:
         clean = grade(clean)
+        clean = probe_rows(clean)
     # 超低端/未评级 only fill when better tiers are too few that hour.
     good = [r for r in clean if r.get("tier") in ("珍藏", "合格", "扩容")]
     clean = (good if len(good) >= MIN_N else clean)[:TOP_N]
