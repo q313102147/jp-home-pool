@@ -93,9 +93,11 @@ def candidates(csv_text):
         try:
             score = int(row.get("Score") or 0)
             uptime = int(row.get("Uptime") or 0)
+            speed = int(row.get("Speed") or 0)  # VPN Gate measured bps
         except ValueError:
-            score = uptime = 0
-        rows.append({"ip": ip, "host": host, "score": score, "uptime": uptime, "ov": ov})
+            score = uptime = speed = 0
+        rows.append({"ip": ip, "host": host, "score": score, "uptime": uptime,
+                     "speed": speed, "ov": ov})
     # Prefer long-lived, high-score volunteers; cap ip-api batch size.
     rows.sort(key=lambda r: (r["uptime"], r["score"]), reverse=True)
     return rows[:60]
@@ -145,7 +147,7 @@ def grade(rows):
             r["tier"] = "扩容"
         elif isp and isp != "jp":
             r["tier"] = "超低端"
-    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r["uptime"], -r["score"]))
+    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r.get("speed", 0), -r["uptime"]))
     print("tiers:", {t: sum(1 for r in rows if r["tier"] == t) for t in TIER_RANK})
     return rows
 
@@ -182,7 +184,8 @@ def emit(rows):
         if not re.fullmatch(r"[A-Za-z0-9-]+", auth):
             auth = "SHA1"
         lines += [
-            '  - name: "JP-HOME-%d-%s-%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"])),
+            '  - name: "JP-HOME-%d-%s-%s%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"]),
+                ("-%dM" % round(r["speed"] / 1e6)) if r.get("speed", 0) >= 1e6 else ""),
             "    type: openvpn",
             "    server: %s" % r["ip"],
             "    port: %s" % ov["remote_port"],
