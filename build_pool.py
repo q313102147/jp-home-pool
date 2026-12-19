@@ -127,6 +127,7 @@ CONSUMER_ISP = ("optage", "softbank", "so-net", "sonet", "ocn", "kddi", "ntt",
 
 def grade(rows):
     """Grade residential evidence strength; never reject on lookup failure."""
+    socket.setdefaulttimeout(3)  # reverse DNS must never hang the hourly run
     for r in rows:
         r.setdefault("tier", "未评级")
         r.setdefault("risk", None)
