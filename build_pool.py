@@ -7,24 +7,23 @@ mobile all false. Only whitelisted OpenVPN fields are extracted from the
 public list; nothing from a node config is executed. Stdlib only.
 Fail-safe: fewer than 2 qualifying nodes -> exit nonzero, old file untouched.
 
-Four-tier quality grading (Jonnyhlkw free-home-line method, 2026-12-19):
-risk score <=10 珍藏, <=20 合格, <=35 扩容, <=50 超低端, >50 or
-datacenter/business type rejected outright. Risk source is proxycheck.io
-free tier (no key); when its quota is exhausted or it errors, nodes stay
-未评级 and are NOT rejected (measurement failure must not kill good lines),
-sorting falls back to uptime. Anti-downgrade: previous 珍藏/合格 nodes are
-retained ahead of lower-tier newcomers in the merge.
+Four-tier quality grading (Jonnyhlkw free-home-line method, 2026-12-19).
+IPPure fraud score has no free API and proxycheck risk rejects every VPN
+Gate volunteer (they ARE vpn servers; verified 2026-12-19 run: 9/9
+rejected), so tiers grade residential evidence strength instead:
+珍藏 = cable/home hostname or cable ISP, 合格 = consumer ISP with
+dynamic-pool hostname, 扩容 = consumer ISP without hostname evidence,
+超低端 = unknown ISP. Lookup failure -> 未评级, never rejected
+(measurement failure must not kill good lines). Anti-downgrade: previous
+珍藏/合格 nodes retained ahead of lower-tier newcomers in the merge.
 """
-import argparse, base64, csv, io, json, re, sys, urllib.request
+import argparse, base64, csv, io, json, re, socket, sys, urllib.request
 
 LIST_URL = "https://www.vpngate.net/api/iphone/"
 IP_API = "http://ip-api.com/batch?fields=status,query,isp,org,as,city,mobile,proxy,hosting"
-RISK_API = "https://proxycheck.io/v2/%s?risk=1&vpn=1"
-RISK_CHECK_N = 16  # free quota is small; only grade the front of the queue
 TOP_N = 8
 MIN_N = 2
 MERGE_CAP = 12  # keep previous batch nodes too; volunteers are volatile
-TIERS = [(10, "珍藏"), (20, "合格"), (35, "扩容"), (50, "超低端")]
 TIER_RANK = {"珍藏": 0, "合格": 1, "扩容": 2, "超低端": 3, "未评级": 4}
 
 
@@ -120,38 +119,33 @@ def ip_check(rows):
     return clean
 
 
+CABLE_HINTS = ("catv", "cable", "home.ne.jp", "jcom", "katch", "tees.ne.jp")
+CONSUMER_ISP = ("optage", "softbank", "so-net", "sonet", "ocn", "kddi", "ntt",
+                "arteria", "asahi", "biglobe", "nifty", "plala", "eo", "commufa")
+
+
 def grade(rows):
-    """Attach tier/risk via proxycheck free tier; never reject on lookup failure."""
+    """Grade residential evidence strength; never reject on lookup failure."""
     for r in rows:
         r.setdefault("tier", "未评级")
         r.setdefault("risk", None)
-    graded = 0
-    for r in rows[:RISK_CHECK_N]:
         try:
-            data = json.loads(fetch(RISK_API % r["ip"], timeout=20).decode())
+            host = socket.gethostbyaddr(r["ip"])[0].lower()
         except Exception:
-            break  # quota/network: leave the rest 未评级, do not kill lines
-        if data.get("status") != "ok":
-            break
-        info = data.get(r["ip"]) or {}
-        try:
-            risk = int(info.get("risk"))
-        except (TypeError, ValueError):
-            continue
-        r["risk"] = risk
-        graded += 1
-        typ = (info.get("type") or "").lower()
-        if risk > 50 or typ in ("business", "hosting", "datacenter"):
-            r["tier"] = "淘汰"
-        else:
-            for cap, name in TIERS:
-                if risk <= cap:
-                    r["tier"] = name
-                    break
-    kept = [r for r in rows if r["tier"] != "淘汰"]
-    kept.sort(key=lambda r: (TIER_RANK[r["tier"]], -r["uptime"], -r["score"]))
-    print("risk-graded:", graded, "tiers:", {t: sum(1 for r in kept if r["tier"] == t) for t in TIER_RANK})
-    return kept
+            host = ""
+        r["hostname"] = host
+        isp = (r.get("isp") or "").lower()
+        if any(h in host for h in CABLE_HINTS) or any(h in isp for h in ("jcom", "cable", "katch")):
+            r["tier"] = "珍藏"
+        elif any(h in isp for h in CONSUMER_ISP) and host:
+            r["tier"] = "合格"
+        elif any(h in isp for h in CONSUMER_ISP):
+            r["tier"] = "扩容"
+        elif isp and isp != "jp":
+            r["tier"] = "超低端"
+    rows.sort(key=lambda r: (TIER_RANK[r["tier"]], -r["uptime"], -r["score"]))
+    print("tiers:", {t: sum(1 for r in rows if r["tier"] == t) for t in TIER_RANK})
+    return rows
 
 
 def short_isp(isp):
@@ -171,8 +165,9 @@ def emit(rows):
     lines = [
         "# JP home-broadband pool (VPN Gate volunteers), auto-refreshed.",
         "# Screening: JP, TCP, non-public, ip-api proxy/hosting/mobile=false.",
-        "# Tiers by risk score: 珍藏<=10 合格<=20 扩容<=35 超低端<=50, >50 rejected;",
-        "# 未评级 = risk lookup unavailable that hour, not a quality verdict.",
+        "# Tiers grade residential evidence: 珍藏 cable/home, 合格 consumer ISP+hostname,",
+        "# 扩容 consumer ISP only, 超低端 unknown ISP (not IPPure fraud score).",
+        "# 未评级 = evidence lookup unavailable that hour, not a quality verdict.",
         "# Candidates only: verify residential in FlClash + IPPure on device.",
         "proxies:",
     ]
