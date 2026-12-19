@@ -6,14 +6,26 @@ stricter screening: JP only, TCP only, non-public-vpn, ip-api proxy/hosting/
 mobile all false. Only whitelisted OpenVPN fields are extracted from the
 public list; nothing from a node config is executed. Stdlib only.
 Fail-safe: fewer than 2 qualifying nodes -> exit nonzero, old file untouched.
+
+Four-tier quality grading (Jonnyhlkw free-home-line method, 2026-12-19):
+risk score <=10 珍藏, <=20 合格, <=35 扩容, <=50 超低端, >50 or
+datacenter/business type rejected outright. Risk source is proxycheck.io
+free tier (no key); when its quota is exhausted or it errors, nodes stay
+未评级 and are NOT rejected (measurement failure must not kill good lines),
+sorting falls back to uptime. Anti-downgrade: previous 珍藏/合格 nodes are
+retained ahead of lower-tier newcomers in the merge.
 """
 import argparse, base64, csv, io, json, re, sys, urllib.request
 
 LIST_URL = "https://www.vpngate.net/api/iphone/"
 IP_API = "http://ip-api.com/batch?fields=status,query,isp,org,as,city,mobile,proxy,hosting"
+RISK_API = "https://proxycheck.io/v2/%s?risk=1&vpn=1"
+RISK_CHECK_N = 16  # free quota is small; only grade the front of the queue
 TOP_N = 8
 MIN_N = 2
 MERGE_CAP = 12  # keep previous batch nodes too; volunteers are volatile
+TIERS = [(10, "珍藏"), (20, "合格"), (35, "扩容"), (50, "超低端")]
+TIER_RANK = {"珍藏": 0, "合格": 1, "扩容": 2, "超低端": 3, "未评级": 4}
 
 
 def fetch(url, data=None, timeout=60):
@@ -108,6 +120,40 @@ def ip_check(rows):
     return clean
 
 
+def grade(rows):
+    """Attach tier/risk via proxycheck free tier; never reject on lookup failure."""
+    for r in rows:
+        r.setdefault("tier", "未评级")
+        r.setdefault("risk", None)
+    graded = 0
+    for r in rows[:RISK_CHECK_N]:
+        try:
+            data = json.loads(fetch(RISK_API % r["ip"], timeout=20).decode())
+        except Exception:
+            break  # quota/network: leave the rest 未评级, do not kill lines
+        if data.get("status") != "ok":
+            break
+        info = data.get(r["ip"]) or {}
+        try:
+            risk = int(info.get("risk"))
+        except (TypeError, ValueError):
+            continue
+        r["risk"] = risk
+        graded += 1
+        typ = (info.get("type") or "").lower()
+        if risk > 50 or typ in ("business", "hosting", "datacenter"):
+            r["tier"] = "淘汰"
+        else:
+            for cap, name in TIERS:
+                if risk <= cap:
+                    r["tier"] = name
+                    break
+    kept = [r for r in rows if r["tier"] != "淘汰"]
+    kept.sort(key=lambda r: (TIER_RANK[r["tier"]], -r["uptime"], -r["score"]))
+    print("risk-graded:", graded, "tiers:", {t: sum(1 for r in kept if r["tier"] == t) for t in TIER_RANK})
+    return kept
+
+
 def short_isp(isp):
     s = re.sub(r"[^A-Za-z0-9]+", "-", isp).strip("-")
     for junk in ("-Corporation", "-Corp", "-Inc", "-Co-Ltd", "-Company", "-Networks", "-Network"):
@@ -125,6 +171,8 @@ def emit(rows):
     lines = [
         "# JP home-broadband pool (VPN Gate volunteers), auto-refreshed.",
         "# Screening: JP, TCP, non-public, ip-api proxy/hosting/mobile=false.",
+        "# Tiers by risk score: 珍藏<=10 合格<=20 扩容<=35 超低端<=50, >50 rejected;",
+        "# 未评级 = risk lookup unavailable that hour, not a quality verdict.",
         "# Candidates only: verify residential in FlClash + IPPure on device.",
         "proxies:",
     ]
@@ -137,7 +185,7 @@ def emit(rows):
         if not re.fullmatch(r"[A-Za-z0-9-]+", auth):
             auth = "SHA1"
         lines += [
-            '  - name: "JP-HOME-%d-%s"' % (i, short_isp(r["isp"])),
+            '  - name: "JP-HOME-%d-%s-%s"' % (i, r.get("tier", "未评级"), short_isp(r["isp"])),
             "    type: openvpn",
             "    server: %s" % r["ip"],
             "    port: %s" % ov["remote_port"],
@@ -176,8 +224,17 @@ def old_blocks(path, seen):
         if not srv or not port or (srv.group(1), port.group(1)) in seen:
             continue
         blocks.append(chunk.rstrip("\n"))
-    # Pinned Toyohashi node (dual-residential verified 2026-12-13) stays first.
-    blocks.sort(key=lambda b: 0 if "Toyohashi" in b.splitlines()[0] else 1)
+    # Anti-downgrade: pinned Toyohashi (dual-residential verified 2026-12-13)
+    # first, then previous 珍藏/合格 ahead of lower tiers and 未评级.
+    def rank(b):
+        name = b.splitlines()[0]
+        if "Toyohashi" in name:
+            return -1
+        for tier, r in TIER_RANK.items():
+            if tier in name:
+                return r
+        return TIER_RANK["未评级"]
+    blocks.sort(key=rank)
     return blocks
 
 
@@ -199,6 +256,8 @@ def main():
     else:
         clean = ip_check(rows)
     print("ip-api clean:", len(clean))
+    if not args.skip_ip_check:
+        clean = grade(clean)
     clean = clean[:TOP_N]
     if len(clean) < MIN_N:
         print("too few qualifying nodes; keeping old pool", file=sys.stderr)
@@ -213,7 +272,7 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(text)
     for i, r in enumerate(clean, 1):
-        print(i, r["ip"], r.get("isp"), r.get("as"), r.get("city"))
+        print(i, r["ip"], r.get("tier"), r.get("risk"), r.get("isp"), r.get("as"), r.get("city"))
     return 0
 
 
