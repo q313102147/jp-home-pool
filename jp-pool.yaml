@@ -5,10 +5,10 @@
 # 未评级 = evidence lookup unavailable that hour, not a quality verdict.
 # Candidates only: verify residential in FlClash + IPPure on device.
 proxies:
-  - name: "JP-HOME-1-珍藏-IMIZU-CABLE-NETWORK-CO-L-300M"
+  - name: "JP-HOME-1-珍藏-Tokyo-Cable-Network-INC-56M"
     type: openvpn
-    server: 202.95.180.68
-    port: 995
+    server: 219.109.207.164
+    port: 1416
     proto: tcp
     udp: false
     username: "vpn"
@@ -97,10 +97,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-2-珍藏-JCOM-201M"
+  - name: "JP-HOME-2-珍藏-Kintetsu-Cable-46M"
     type: openvpn
-    server: 61.21.152.222
-    port: 995
+    server: 117.109.154.38
+    port: 1392
     proto: tcp
     udp: false
     username: "vpn"
@@ -189,10 +189,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-3-合格-Chubu-Telecommunications-953M"
+  - name: "JP-HOME-3-合格-Kddi-643M"
     type: openvpn
-    server: 118.104.237.87
-    port: 1340
+    server: 59.136.199.164
+    port: 1355
     proto: tcp
     udp: false
     username: "vpn"
@@ -281,10 +281,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-4-合格-OPTAGE-614M"
+  - name: "JP-HOME-4-合格-SoftBank-472M"
     type: openvpn
-    server: 101.142.68.112
-    port: 1929
+    server: 126.124.246.43
+    port: 1507
     proto: tcp
     udp: false
     username: "vpn"
@@ -373,10 +373,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-5-合格-SoftBank-513M"
+  - name: "JP-HOME-5-合格-KDDI-290M"
     type: openvpn
-    server: 126.51.148.51
-    port: 1232
+    server: 59.130.108.169
+    port: 1206
     proto: tcp
     udp: false
     username: "vpn"
@@ -465,10 +465,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-6-合格-SoftBank-486M"
+  - name: "JP-HOME-6-合格-SoftBank-235M"
     type: openvpn
-    server: 60.135.113.200
-    port: 1891
+    server: 60.96.183.182
+    port: 1712
     proto: tcp
     udp: false
     username: "vpn"
@@ -557,10 +557,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-7-合格-NTT-Communications-447M"
+  - name: "JP-HOME-7-合格-BIGLOBE-181M"
     type: openvpn
-    server: 180.21.125.12
-    port: 1936
+    server: 118.109.228.227
+    port: 1797
     proto: tcp
     udp: false
     username: "vpn"
@@ -649,10 +649,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-8-合格-NEC-BIGLOBE-Ltd-299M"
+  - name: "JP-HOME-8-合格-Enecom-163M"
     type: openvpn
-    server: 122.132.7.212
-    port: 1571
+    server: 121.200.158.211
+    port: 1651
     proto: tcp
     udp: false
     username: "vpn"
@@ -833,9 +833,9 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-10-珍藏-JCOM-Co-129M"
+  - name: "JP-HOME-10-珍藏-IMIZU-CABLE-NETWORK-CO-L-300M"
     type: openvpn
-    server: 125.14.190.200
+    server: 202.95.180.68
     port: 995
     proto: tcp
     udp: false
@@ -925,10 +925,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-11-珍藏-JCOM-62M"
+  - name: "JP-HOME-11-珍藏-JCOM-201M"
     type: openvpn
-    server: 61.21.129.143
-    port: 1677
+    server: 61.21.152.222
+    port: 995
     proto: tcp
     udp: false
     username: "vpn"
@@ -1017,10 +1017,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-12-珍藏-Kurashiki-Cable-TV-546M"
+  - name: "JP-HOME-12-珍藏-JCOM-Co-129M"
     type: openvpn
-    server: 203.76.85.171
-    port: 1475
+    server: 125.14.190.200
+    port: 995
     proto: tcp
     udp: false
     username: "vpn"
