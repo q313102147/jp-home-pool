@@ -5,10 +5,10 @@
 # 未评级 = evidence lookup unavailable that hour, not a quality verdict.
 # Candidates only: verify residential in FlClash + IPPure on device.
 proxies:
-  - name: "JP-HOME-1-合格-SoftBank-677M"
+  - name: "JP-HOME-1-珍藏-Kintetsu-Cable-98M"
     type: openvpn
-    server: 126.129.10.56
-    port: 1308
+    server: 220.153.201.3
+    port: 1500
     proto: tcp
     udp: false
     username: "vpn"
@@ -97,10 +97,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-2-合格-SoftBank-621M"
+  - name: "JP-HOME-2-合格-DION-KDDI-CORPORATION-966M"
     type: openvpn
-    server: 126.129.10.56
-    port: 1422
+    server: 125.53.59.79
+    port: 1278
     proto: tcp
     udp: false
     username: "vpn"
@@ -189,10 +189,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-3-合格-ARTERIA-546M"
+  - name: "JP-HOME-3-合格-TOKAI-Communications-540M"
     type: openvpn
-    server: 115.179.206.241
-    port: 443
+    server: 119.83.235.168
+    port: 1459
     proto: tcp
     udp: false
     username: "vpn"
@@ -281,10 +281,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-4-合格-NEC-BIGLOBE-Ltd-396M"
+  - name: "JP-HOME-4-合格-DION-KDDI-CORPORATION-268M"
     type: openvpn
-    server: 122.132.7.212
-    port: 1571
+    server: 121.109.56.5
+    port: 1298
     proto: tcp
     udp: false
     username: "vpn"
@@ -373,10 +373,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-5-合格-NTT-Communications-211M"
+  - name: "JP-HOME-5-合格-Chubu-Telecommunications-250M"
     type: openvpn
-    server: 114.186.43.219
-    port: 1616
+    server: 118.104.79.222
+    port: 1289
     proto: tcp
     udp: false
     username: "vpn"
@@ -465,10 +465,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-6-合格-NTT-Communications-169M"
+  - name: "JP-HOME-6-合格-NTT-Communications-193M"
     type: openvpn
-    server: 114.159.196.234
-    port: 1617
+    server: 153.232.245.254
+    port: 1730
     proto: tcp
     udp: false
     username: "vpn"
@@ -557,10 +557,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-7-合格-NTT-PC-Communications-93M"
+  - name: "JP-HOME-7-合格-NTT-Communications-182M"
     type: openvpn
-    server: 160.248.170.91
-    port: 1251
+    server: 153.176.169.32
+    port: 1549
     proto: tcp
     udp: false
     username: "vpn"
@@ -649,10 +649,10 @@ proxies:
       M7muBbF0XN7VO80iJPv+PmIZdEIAkpwKfi201YB+BafCIuGxIF50Vg==
       -----END RSA PRIVATE KEY-----
     dialer-proxy: "前置"
-  - name: "JP-HOME-8-合格-NTT-Communications-71M"
+  - name: "JP-HOME-8-合格-NTT-Communications-97M"
     type: openvpn
-    server: 153.225.98.237
-    port: 1994
+    server: 118.20.59.121
+    port: 995
     proto: tcp
     udp: false
     username: "vpn"
